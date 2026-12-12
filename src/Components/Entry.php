@@ -18,6 +18,7 @@ use Filament\Support\Enums\Size;
 use Filament\Support\View\ComponentAttributeBag as FilamentComponentAttributeBag;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\ComponentSlot;
 use LogicException;
 
@@ -40,21 +41,21 @@ class Entry extends Component
 
     protected string $viewIdentifier = 'entry';
 
-    const ABOVE_LABEL_SCHEMA_KEY = 'above_label';
+    public const ABOVE_LABEL_SCHEMA_KEY = 'above_label';
 
-    const BELOW_LABEL_SCHEMA_KEY = 'below_label';
+    public const BELOW_LABEL_SCHEMA_KEY = 'below_label';
 
-    const BEFORE_LABEL_SCHEMA_KEY = 'before_label';
+    public const BEFORE_LABEL_SCHEMA_KEY = 'before_label';
 
-    const AFTER_LABEL_SCHEMA_KEY = 'after_label';
+    public const AFTER_LABEL_SCHEMA_KEY = 'after_label';
 
-    const ABOVE_CONTENT_SCHEMA_KEY = 'above_content';
+    public const ABOVE_CONTENT_SCHEMA_KEY = 'above_content';
 
-    const BELOW_CONTENT_SCHEMA_KEY = 'below_content';
+    public const BELOW_CONTENT_SCHEMA_KEY = 'below_content';
 
-    const BEFORE_CONTENT_SCHEMA_KEY = 'before_content';
+    public const BEFORE_CONTENT_SCHEMA_KEY = 'before_content';
 
-    const AFTER_CONTENT_SCHEMA_KEY = 'after_content';
+    public const AFTER_CONTENT_SCHEMA_KEY = 'after_content';
 
     final public function __construct(string $name)
     {
@@ -69,7 +70,7 @@ class Entry extends Component
         $name ??= static::getDefaultName();
 
         if (blank($name)) {
-            throw new LogicException("Entry of class [$entryClass] must have a unique name, passed to the [make()] method.");
+            throw new LogicException("Entry of class [{$entryClass}] must have a unique name, passed to the [make()] method.");
         }
 
         $static = app($entryClass, ['name' => $name]);
@@ -293,10 +294,10 @@ class Entry extends Component
         $afterLabelSchema = $this->getChildSchema($this::AFTER_LABEL_SCHEMA_KEY)?->toHtmlString();
 
         $aboveContentSchema = $this->getChildSchema($this::ABOVE_CONTENT_SCHEMA_KEY);
-        $hasAboveContentSchema = $this->hasChildSchemaConfiguration($this::ABOVE_CONTENT_SCHEMA_KEY) || $aboveContentSchema;
+        $hasAboveContentSchema = $this->hasChildSchemaConfiguration($this::ABOVE_CONTENT_SCHEMA_KEY) || $aboveContentSchema instanceof Schema;
 
         $beforeContentSchema = $this->getChildSchema($this::BEFORE_CONTENT_SCHEMA_KEY);
-        $hasBeforeContentSchema = $this->hasChildSchemaConfiguration($this::BEFORE_CONTENT_SCHEMA_KEY) || $beforeContentSchema;
+        $hasBeforeContentSchema = $this->hasChildSchemaConfiguration($this::BEFORE_CONTENT_SCHEMA_KEY) || $beforeContentSchema instanceof Schema;
         $beforeContentSchema = $beforeContentSchema?->toHtmlString();
 
         $afterContentSchema = $this->getChildSchema($this::AFTER_CONTENT_SCHEMA_KEY)?->toHtmlString();
@@ -328,11 +329,11 @@ class Entry extends Component
                 </div>
             <?php } ?>
 
-            <?php if ((filled($label) && (! $labelSrOnly)) || $hasInlineLabel || $aboveLabelSchema || $belowLabelSchema || $beforeLabelSchema || $afterLabelSchema) { ?>
+            <?php if ((filled($label) && (! $labelSrOnly)) || $hasInlineLabel || $aboveLabelSchema instanceof HtmlString || $belowLabelSchema instanceof HtmlString || $beforeLabelSchema instanceof HtmlString || $afterLabelSchema instanceof HtmlString) { ?>
                 <div class="fi-in-entry-label-col">
                     <?= $aboveLabelSchema?->toHtml() ?>
 
-                    <?php if ((filled($label) && (! $labelSrOnly)) || $beforeLabelSchema || $afterLabelSchema) { ?>
+                    <?php if ((filled($label) && (! $labelSrOnly)) || $beforeLabelSchema instanceof HtmlString || $afterLabelSchema instanceof HtmlString) { ?>
                         <div class="fi-in-entry-label-ctn">
                             <?= $beforeLabelSchema?->toHtml() ?>
 
